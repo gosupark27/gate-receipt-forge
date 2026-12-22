@@ -78,7 +78,7 @@ const App = () => {
     <Stack space="space.150">
       <Inline space="space.100">
         <Text>
-          <strong>Gate Receipt</strong> — {issue.key}: {issue.summary}
+          Gate Receipt — {issue.key}: {issue.summary}
         </Text>
         <Lozenge appearance={readiness.score >= 85 ? 'success' : 'default'}>
           {readiness.score}/{readiness.maxScore}
@@ -97,7 +97,7 @@ const App = () => {
       ) : (
         <Stack space="space.050">
           <Text>
-            <strong>Missing seams</strong> (named, with the fix):
+            Missing seams (named, with the fix):
           </Text>
           {readiness.missing.map((m) => (
             <Text key={m.seam}>
@@ -110,7 +110,7 @@ const App = () => {
 
       <Stack space="space.050">
         <Text>
-          <strong>Teamwork Graph context</strong>
+          Teamwork Graph context
           {graph?.partial ? ' (partial — see note)' : ''}
         </Text>
         {graph?.teams?.length ? (
