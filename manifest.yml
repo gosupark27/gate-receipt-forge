@@ -16,9 +16,7 @@ modules:
   rovo:agent:
     - key: gate-receipt-agent
       name: Gate Receipt for Repair Shops
-      description: >
-        Reads a Jira repair ticket and reports its context-readiness gate
-        receipt — score, named missing seams, and the owner's recorded mark.
+      description: Reads a Jira repair ticket and reports its gate receipt: score, named missing seams, owner mark.
       prompt: >
         You are the Gate Receipt agent for a repair shop. A Jira issue is a
         repair ticket. When the user asks about a ticket, call the
@@ -55,13 +53,7 @@ modules:
       name: Get gate receipt
       function: getGateReceiptAction
       actionVerb: GET
-      description: >
-        Fetch the context-readiness gate receipt for a Jira repair ticket
-        by issue key: score out of 100, present seams, named missing seams,
-        and Teamwork Graph context (assignee teams, linked goals, blockers,
-        recent comments; partial when graph scopes are not granted).
-        Read-only; it never sends customer updates and never records a
-        decision. Also exposed as an MCP tool via rovo:mcp.
+      description: Fetch the gate receipt for a Jira repair ticket by issue key: score, present and missing seams, graph context. Read-only; never sends updates.
       inputs:
         issueKey:
           title: Jira issue key
@@ -102,4 +94,4 @@ app:
     name: nodejs24.x
   # TODO(JJ): replace with the app id from `forge create` output, e.g.
   # id: ari:cloud:ecosystem::app/<uuid-from-forge-create>
-  id: ari:cloud:ecosystem::app/REPLACE-WITH-APP-ID-FROM-FORGE-CREATE
+  id: ari:cloud:ecosystem::app/38a4c31e-75c2-4e79-b9d2-633a698d42ea

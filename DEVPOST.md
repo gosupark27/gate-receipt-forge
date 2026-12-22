@@ -101,12 +101,20 @@ about the build — tools, time spent, what surprised you.>
 
 ## Challenges
 
-<__ JJ seam: e.g. first Forge deploy, Rovo activation, scope/permission
-debugging — only what's actually true after the live run.>
+One app, four surfaces, one truth: the panel, the Rovo agent, the MCP
+tool, and the receipt comment all had to agree, so the scoring logic is
+pure and shared, and every Teamwork Graph query fails soft into an honest
+note instead of breaking the receipt. Consent was the other hard part:
+a mic'd counter only works if customers know, can opt out, and stage 1
+consent never silently becomes stage 2. <__ JJ: add what's true after
+the live deploy run.>
 
 ## Accomplishments / what we learned
 
-<__ JJ seam.>
+A repair ticket can carry its own contract: named seams, a transparent
+score, and an owner's mark that means something. The same gate discipline
+that runs our agent roster — roster, not swarm — fits a family shop
+counter. <__ JJ: your words here.>
 
 ## What's next
 
@@ -128,11 +136,12 @@ external, local dictation — not part of the Forge app).
 
 ## AI tools disclosure
 
-<__ JJ seam — honest disclosure placeholder: name the AI tools actually
-used (e.g. Muse / Penelope for scaffolding, code, and docs; OpenWhispr
-local transcription if the voice demo beat is recorded), what they
-generated, and what JJ reviewed/decided himself. Do not submit with this
-placeholder unfilled.>
+Built with AI assistance, gated by a human. Muse (Penelope) scaffolded
+code, tests, and docs under JJ's direction; JJ made every consequential
+decision (full-Venn scope, voice-counter consent design, guardrails) and
+reviewed the result. OpenWhispr (MIT, local) is the demo dictation
+companion if the voice beat is recorded. <__ JJ: confirm/edit before
+submit.>
 
 ## Testing instructions for judges
 
