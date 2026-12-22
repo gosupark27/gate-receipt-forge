@@ -16,7 +16,7 @@ modules:
   rovo:agent:
     - key: gate-receipt-agent
       name: Gate Receipt for Repair Shops
-      description: Reads a Jira repair ticket and reports its gate receipt: score, named missing seams, owner mark.
+      description: "Reads a Jira repair ticket and reports its gate receipt: score, named missing seams, owner mark."
       prompt: >
         You are the Gate Receipt agent for a repair shop. A Jira issue is a
         repair ticket. When the user asks about a ticket, call the
@@ -53,7 +53,7 @@ modules:
       name: Get gate receipt
       function: getGateReceiptAction
       actionVerb: GET
-      description: Fetch the gate receipt for a Jira repair ticket by issue key: score, present and missing seams, graph context. Read-only; never sends updates.
+      description: "Fetch the gate receipt for a Jira repair ticket by issue key: score, present and missing seams, graph context. Read-only; never sends updates."
       inputs:
         issueKey:
           title: Jira issue key
