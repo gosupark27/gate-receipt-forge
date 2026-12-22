@@ -91,7 +91,9 @@ app:
       - gate-receipt
       - jira
   runtime:
-    name: nodejs24.x
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
   # TODO(JJ): replace with the app id from `forge create` output, e.g.
   # id: ari:cloud:ecosystem::app/<uuid-from-forge-create>
   id: ari:cloud:ecosystem::app/38a4c31e-75c2-4e79-b9d2-633a698d42ea
