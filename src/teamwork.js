@@ -60,7 +60,7 @@ export const TWG_QUERIES = {
   blockers: `
     query gateReceipt_blockers($id: ID!) {
       jiraWorkItemHierarchy(id: $id, kinds: [BLOCKED_BY], first: 5) {
-        edges { node { __typename ... on JiraWorkItem { id title } } }
+        edges { node { __typename ... on JiraWorkItem { id summary } } }
         pageInfo { hasNextPage }
       }
     }`,
