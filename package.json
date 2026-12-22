@@ -10,7 +10,7 @@
   "engines": {
     "node": ">=22"
   },
-  "name": "gate-receipt-for-repair-shops",
+  "name": "gate-receipt-id",
   "private": true,
   "scripts": {
     "lint:syntax": "node --check src/index.js && node --check src/readiness.js && node --check src/teamwork.js",
