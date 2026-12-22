@@ -1,227 +1,174 @@
-# Gate Receipt for Repair Shops
+# GATE RECEIPT
 
-**Codegeist 2026 FULL VENN (JJ mark, Dec 21) · Category: Apps for Specialized Industries · Bonus lanes: Best Agents (Rovo) + Best app with Atlassian MCP (`rovo:mcp`) + Teamwork Graph integration. Marketplace = conditional stretch, claimed only if actually submitted (see MARKETPLACE.md).**
+### Gate Receipt for Repair Shops — the ticket that shows its missing context
 
-A Jira issue is a repair ticket. The **Gate Receipt** issue panel reads the
-real ticket, computes a transparent context-readiness score (0–100) with
-**named missing seams**, and lets the shop owner record a mark —
-**Echo / Align / Push back** or **Approve next step / Hold / Needs customer
-OK** — as a receipt comment (ADF) on the ticket, including a **Teamwork
-Graph context** summary (assignee teams, linked goals, blockers, recent
-comments via curated queries). A **Rovo agent** with a read-only
-`get-gate-receipt` action answers the same question in chat, and the same
-action is exposed as an **MCP tool** via `rovo:mcp`.
+**Voice creates the ticket. The gate tells the truth. The owner keeps the final say.**
+
+![Tests](https://img.shields.io/badge/tests-21%2F21-8b5cf6) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC) ![Rovo](https://img.shields.io/badge/Rovo-agent-8b5cf6) ![MCP](https://img.shields.io/badge/rovo%3Amcp-tool-8b5cf6) ![Codegeist](https://img.shields.io/badge/Codegeist-2026-111111)
+
+> Every repair shop has the same hole: somebody promises the customer
+> Friday before anybody checked the parts, the price, or the approval.
+> **Gate Receipt is the panel that names what's missing before anyone
+> promises anything** — and the customer update stays a draft until the
+> owner marks it.
+
+A Jira issue is a repair ticket. The panel reads the real ticket, scores
+context-readiness 0–100 with **named missing seams**, and lets the owner
+record a mark — **Echo / Align / Push back**, or **Approve next step /
+Hold / Needs customer OK** — as a receipt comment on the ticket. A Rovo
+agent answers the same question in chat, and the same action is exposed
+as an MCP tool.
 
 **Guardrail, stated in the panel, the comment, and the agent prompt:**
-customer updates are drafted only and are never sent without the owner's
+customer updates are drafted only and never sent without the owner's
 explicit mark. This app never messages a customer.
 
-> Status: porch-only scaffold, built locally Dec 21, 2026. Nothing has been
-> deployed, installed, shared, or submitted. `manifest.yml` contains a
-> placeholder app id that must be replaced from `forge create` output.
-> No App ID, installation link, or demo URL exists yet — do not invent one.
+> Status, honestly: scaffold built Dec 21, 2026, 21/21 tests green locally
+> and in Antigravity. Nothing deployed, installed, shared, or submitted
+> yet; `manifest.yml` carries a placeholder app id until `forge create`.
+> No installation link or demo URL exists yet — we don't invent one.
 
-## How the score works (transparent, no black box)
+## ✦ Features
 
-| Seam | Source on the ticket | Weight |
-|---|---|---|
-| Customer approval | label `customer-approved` | 20 |
-| Parts ready | label `parts-ready` | 15 |
-| Price quoted | label `price-quoted` | 15 |
-| Pickup window | label `pickup-window` | 15 |
-| Assignee | assignee set | 15 |
-| Due date | due date set | 10 |
-| Priority | priority set | 5 |
-| Status | status set | 5 |
+- 🧾 **Named seams, not vibes** — every missing piece is named with its
+  fix: `customer-approved`, `parts-ready`, `price-quoted`,
+  `pickup-window`, assignee, due date, priority, status.
+- 🎚️ **Transparent score** — weights on the table (20/15/15/15/15/10/5/5),
+  pure logic in `src/readiness.js`, unit-tested. No black box.
+- 🤝 **The owner's mark** — Echo / Align / Push back, or Approve / Hold /
+  Needs customer OK, sealed as an ADF receipt comment on the ticket.
+- 🤖 **Rovo agent** — read-only `get-gate-receipt` action; same score,
+  same seams, in chat. Prompted to never invent an approval.
+- 🔌 **MCP tool** — `rovo:mcp` exposes the same action to any MCP client
+  an admin enables. One contract, every surface agrees.
+- 🕸️ **Teamwork Graph context** — assignee teams, linked goals, blockers,
+  recent comments via curated queries only. A failed query becomes an
+  honest note, never a broken receipt.
+- 🎙️ **Voice counter (companion)** — mic'd front counter, customers know:
+  capture → transcribe → polish → owner gate tap → ticket. No paper, no
+  typing. See `VOICE-INTAKE.md`; credited external tool, not a Forge
+  dependency, judges never need it.
+- 🛑 **Fail-closed on promises** — a missing seam is an open goal. It is
+  never weakened to make the score pass.
 
-Logic lives in `src/readiness.js` (pure, unit-tested). The panel and the
-Rovo action share it, so both surfaces always agree.
+## 🏆 The two outcomes
 
-## Architecture
+| Outcome | What happens | Receipt reads |
+| --- | --- | --- |
+| **Ready ticket** | All seams present, owner marks Approve | **100/100**, receipt comment sealed |
+| **Not-ready ticket** | Seams missing, each named with its fix | **Score + open goals**, nothing promised |
 
-- `manifest.yml` — `jira:issuePanel` (UI Kit, `render: native`),
-  `rovo:agent`, `rovo:mcp` (name `Gate Receipt MCP`, ≤30 chars; tools:
-  `get-gate-receipt`), `action` (`get-gate-receipt`, verb `GET`), two
-  `function` modules, `app.rovo` metadata (tag `gate`; required for
-  `rovo:mcp`, enforced Jan 5, 2027). Scopes: `read:jira-work`,
-  `write:jira-work`, plus read-only Teamwork Graph scopes
-  `read:graph:user:atlassian`, `read:graph:team:atlassian`,
-  `read:graph:issue:jira`, `read:graph:goal:atlassian`,
-  `read:graph:issue-comment:jira`.
-- `src/frontend/index.jsx` — UI Kit panel (`@forge/react`, `invoke` from
-  `@forge/bridge`, `useProductContext` for the issue key).
-- `src/index.js` — resolver (`getGateReceipt`, `recordDecision`) reading and
-  commenting **as the owner** via `@forge/api` `api.asUser().requestJira`,
-  plus the Rovo/MCP action handler reading Jira **as the app**
-  (`api.asApp().requestJira`, read-only). Teamwork Graph enrichment runs
-  `api.asUser().requestTeamworkGraph` with curated queries only
-  (`atlassianUserInTeams`, `jiraWorkItemGoals`, `jiraWorkItemComments`,
-  `jiraWorkItemHierarchy` kinds `[BLOCKED_BY]`); each query is isolated so
-  a failure becomes a note, never a broken receipt.
-- `src/readiness.js` — scoring, normalization, ADF receipt builder.
-- `src/teamwork.js` — pure TWG ARI builders, curated-query strings,
-  defensive parsers/summarizer (missing scope = empty rows, honest
-  partial-data summary).
-- `test/readiness.test.js`, `test/teamwork.test.js` — `node --test` suites
-  (no dependencies; TWG parsers tested against mocked responses).
-- `MARKETPLACE.md` — conditional Marketplace stretch packet + sequencing.
-- `VOICE-INTAKE.md` — Stage 1 mic'd-counter design (consent, EN/KO
-  code-switching, field/seam rules, ranked integration paths, synthetic
-  bilingual demo script) + Stage 2 livestream, separately gated.
+Voice demo beat: a synthetic bilingual counter conversation lands at
+**85/100** — missing `parts-ready` — until the stock check closes the
+seam. Voice creates the ticket; the gate tells the truth.
 
-## Voice intake companion (demo opening beat, not a Forge dependency)
+## 🧭 Architecture
 
-JJ direction Dec 21: mic the front counter (customers know), capture →
-transcribe → polish → owner gate tap → ticket; no paper/pen/typing.
-Tomorrow's honest path is **(a) hotkey dictation → paste → owner
-creates** using [OpenWhispr](https://github.com/OpenWhispr/openwhispr)
-(external, MIT, local Parakeet/Whisper transcription, diarization,
-dictation translation, 100+ languages; local dictation free, personal
-API/MCP is paid Cloud). It is credited wherever shown and is **not**
-part of the Forge app; judges never need it. API/MCP automation (b) and
-an MIT fork/bridge (c) are roadmap only. Stage 2 livestream for Mom is
-separately gated (her mark + separate customer consent) — see
-VOICE-INTAKE.md. Nothing is installed at the shop or promised to anyone.
-
-Voice demo setup (Dec 22, only if it doesn't endanger the core):
-
-1. 🔐 JJ approves installing OpenWhispr on the demo machine; download a
-   **local** model (offline; audio stays on device) — allow download time.
-2. Test the mic + hotkey: dictate into the Jira create form description
-   and confirm clean paste; load custom dictionary shop terms.
-3. Rehearse the synthetic bilingual script in VOICE-INTAKE.md out loud;
-   expected panel result 85/100 (missing `parts-ready`) → add label → 100.
-4. Stage the typed synthetic ticket fallback before recording.
-
-## Setup (JJ-only gates marked 🔐)
-
-Prereqs: Node ≥ 22, an Atlassian Cloud developer site with Jira, **Rovo
-activated** on the site (agent + MCP tools), Forge CLI current
-(`rovo:mcp` needs ≥ 13.3.0 per Atlassian tutorial). **An org/site admin
-must grant the Teamwork Graph scopes** at install/configure time
-(Connected Apps → app → Permissions); withheld scopes return empty graph
-rows, not errors. External MCP exposure is **disabled by default** — a
-site/org admin enables it per installation in Atlassian Administration:
-**Apps > Sites > your site > Connected apps** → select this app → turn on
-the `get-gate-receipt` tool. Endpoint pattern (do not invent the UUID):
-`https://mcp.atlassian.com/forge/<appId>` where `<appId>` is the UUID
-portion of `app.id` in `manifest.yml`; clients connect via OAuth 2.1
-consent, limited to sites where the app is installed and exposure is on.
-
-```bash
-npm install -g @forge/cli@latest   # 🔐 JJ runs / approves installs
-forge --version
-forge login                        # 🔐 JJ only — Atlassian login / API token.
-                                   # Never paste a token into chat or code.
+```mermaid
+flowchart LR
+    A[Counter voice / typed ticket] --> B[Jira issue = repair ticket]
+    B --> C[Gate Receipt panel<br/>score + named seams]
+    B --> D[Rovo agent<br/>get-gate-receipt]
+    B --> E[MCP tool<br/>rovo:mcp]
+    C --> F{Owner mark?}
+    F -->|Approve / Echo / Align| G[Receipt comment<br/>ADF, on the ticket]
+    F -->|Hold / Push back| H[Open goals stay open]
+    G --> I[Customer update<br/>draft only, never auto-sent]
 ```
 
-Get a real app id (the manifest placeholder will not deploy):
+| Layer | Frontstage (owner sees) | Backstage (machinery) |
+| --- | --- | --- |
+| Panel | Score, seams, mark buttons | UI Kit `jira:issuePanel`, resolver as owner |
+| Agent | Rovo chat answer | `rovo:agent` + read-only action, as app |
+| Tool | MCP client call | `rovo:mcp`, same action, admin-enabled |
+| Graph | Teams, goals, blockers | Curated Teamwork Graph queries, isolated failures |
+| Logic | One score everywhere | `src/readiness.js` + `src/teamwork.js`, pure, tested |
 
-```bash
-# Option A (recommended): create a throwaway app and copy its id
-cd /tmp && forge create gate-receipt-id --template jira-issue-panel-ui-kit
-# copy the `id:` value from /tmp/gate-receipt-id/manifest.yml into
-# this project's manifest.yml (app.id), replacing the placeholder.
-```
+Each seam is a precondition the ticket must prove — `requires
+customer-approved`, `requires parts-ready` — and the receipt is what the
+owner `ensures` by marking. Contract framing inspired by proof-carrying
+contracts; this app is Forge/Jira, not a verified-code toolchain.
 
-Then, in this project directory:
+## 🧾 Proofs, not promises
+
+| Proof | Result | How to check |
+| --- | --- | --- |
+| Test suite | **21/21** passing | `npm test` — no Atlassian account needed |
+| Same suite in Antigravity | **21/21**, exit 0 | Clone, `npm test`, Forge CLI 16.2.0 |
+| Manifest | Parses; 5 modules | `jira:issuePanel`, `rovo:agent`, `rovo:mcp`, action, function |
+| Guardrail | Draft-only, everywhere | Panel copy, ADF receipt, Rovo prompt |
+
+Most hackathon pages claim. This one receipts — including what isn't
+done yet.
+
+## ⚡ Quickstart
 
 ```bash
 npm install
-npm test                 # pure-logic tests, no Atlassian account needed
-forge lint               # validates manifest + scopes; fix anything it flags
-forge deploy             # development environment
-forge install            # pick Jira + your dev site URL, approve scopes
+npm test        # 21/21, pure logic, no account needed
 ```
 
-After changing scopes or modules later: `forge deploy` then
-`forge install --upgrade`.
-
-## Synthetic demo ticket seed (do this on the dev site)
-
-Create a Jira project (suggested key `REPAIR`) and two **synthetic** issues.
-No real customer data, names, or phone numbers in the demo.
-
-1. **Ready ticket** — Summary: `Synthetic demo: resole + heel repair`.
-   Labels: `customer-approved`, `parts-ready`, `price-quoted`,
-   `pickup-window`. Assignee: yourself. Priority: High. Due date: a near
-   date. Add one comment. Expected panel: **100/100, all seams present.**
-2. **Not-ready ticket** — Summary: `Synthetic demo: zipper repair, awaiting OK`.
-   No labels, unassigned, no due date. Expected panel: low score with
-   every missing seam named and its fix.
-
-Then: open ticket 1 → Gate Receipt panel → add an owner note → click
-**Approve next step** → confirm the receipt comment appears on the ticket.
-Open Rovo chat → enable **Gate Receipt for Repair Shops** → ask
-“What is the gate receipt for REPAIR-1?” (use the real key) → confirm the
-agent reports the score and missing seams and does not claim anything was
-sent to a customer.
-
-Teamwork Graph seed (so graph rows are non-empty on camera): assign the
-ready ticket to a user who belongs to at least one Atlassian team; link a
-goal to the ticket if your site has Goals; add a "blocks" link from a
-second synthetic ticket; leave a recent comment. Note: newly created
-issues can take ~5 minutes to appear in the graph, and seeded demo-site
-data may never appear — create fresh synthetic tickets and wait before
-recording. If rows are still empty, the panel's partial-data note is the
-honest on-camera story; do not fake graph data.
-
-MCP check: in Rovo Studio, add the **Gate Receipt MCP** tool to a custom
-agent and invoke `get-gate-receipt`; optionally, after an admin enables
-external exposure (above), connect a third-party MCP client to
-`https://mcp.atlassian.com/forge/<appId>` and call the same tool.
-
-## Production deploy + share (judges' installation link) 🔐
-
-Only on JJ's explicit mark, after the dev-site demo works:
+Full Forge path (JJ-only gates marked 🔐 — token never in chat or code):
 
 ```bash
-forge deploy -e production
-forge install -e production   # install on JJ's site to smoke-test prod
+npm install -g @forge/cli@latest
+forge login     # 🔐 JJ only
+# forge create a throwaway jira-issue-panel app, copy its app.id into
+# manifest.yml, replacing the placeholder. Then:
+forge lint && forge deploy && forge install
 ```
 
-Then in the Atlassian developer console: open the app → **Distribution** →
-**Edit** distribution controls → choose **Sharing** (not “sharing within
-organization” — judges are outside JJ's org) → complete app details → save
-→ under **Installation link**, select **Jira** and copy the link. That link
-goes into the Devpost submission's access instructions. 🔐 JJ approves
-production deploy and sharing; nobody else flips distribution.
+Seed two synthetic tickets (ready 100/100, not-ready with named seams),
+grant the Teamwork Graph scopes as admin, and the panel, Rovo agent, and
+MCP tool all read the same truth. Production deploy + Sharing
+installation link only on JJ's explicit mark. Detail: `CHECKLIST.md`,
+`DEVPOST.md`, `DEMO-SCRIPT.md`, `MARKETPLACE.md`, `VOICE-INTAKE.md`.
 
-## Bonus lanes — honest accounting
+## 👥 The crew
 
-- ✅ **Rovo (claimed):** `rovo:agent` + `action` implemented.
-- ✅ **Atlassian MCP (claimed):** `rovo:mcp` exposes `get-gate-receipt` as
-  a tool; `app.rovo` metadata present. External exposure needs admin
-  enablement (above) — judges can verify in Rovo Studio without it.
-- ✅ **Teamwork Graph (claimed):** curated queries only, consumed in the
-  panel, the receipt comment, and the Rovo/MCP action. Claim stands only
-  if a query demonstrably runs live (even returning honest empty rows with
-  scopes granted); see CHECKLIST degrade gates.
-- ⚠️ **Marketplace (conditional seam only):** prep packet in
-  MARKETPLACE.md. Claimed **only** if a second app copy is actually
-  submitted for listing and a review-ticket/listing link exists. The
-  judges' app must never be the Marketplace-submitted copy — submission
-  kills its installation link (verified, Atlassian distribute docs).
+Built by **JJ (Heui Jong Park)** — sovereign prompt architect, Phoenix —
+with Penelope (Muse) holding the frame and an AI council sparring every
+claim. The shop is real: his mom's shoe-repair counter is the base case,
+voice-first, relational never transactional. Nothing is installed there
+or promised to anyone; stage 2 (livestream for Mom) is separately gated
+by her mark.
 
-## Known risks to verify at first deploy
+Orchestration is a relationship, not a remote control. The human brings
+discernment; the gate holds the floor and the ceiling; inside that gap,
+the agent stays free.
 
-- `@forge/*` versions in `package.json` were the current published line as
-  of Dec 10–21, 2026 (`@forge/react` 12.6.0, `@forge/bridge` 7.4.0,
-  `@forge/api` 8.5.1, `@forge/resolver` 2.x). `forge create`'s template may
-  pin newer — prefer the template's versions if they differ, and re-run
-  `npm test` after any bump.
-- Rovo must be activated on the site or the agent will not appear.
-- The Rovo action reads Jira `asApp()`; the app needs Browse Projects
-  permission in the demo project or reads will 403/404. Its Teamwork Graph
-  enrichment runs `asUser()`; if the Rovo/MCP invocation carries no user
-  context or no `cloudId`, graph context degrades to notes (assignee-teams
-  may still run). The panel path gets `context.cloudId` from the resolver
-  context — verify at first live install; issue-ARI queries are gated
-  behind that config seam by design.
-- TWG field selections (`AtlassianTeam.displayName`, `AtlassianGoal.name`,
-  `JiraWorkItemComment.content`, `JiraWorkItem.title`) follow official
-  object/curated-query docs; if the live schema differs, that one query
-  degrades to a note and the rest still run. Validate in the GraphiQL
-  playground / query builder if rows look wrong.
-- UI Kit component props (`isDisabled`, `SectionMessage` appearances) follow
-  `@forge/react` ≥ 10; `forge lint` + a dev install is the real check.
+## 🗺️ Roadmap
+
+1. ✅ Scaffold + full Venn (specialized + Rovo + MCP + Teamwork Graph)
+2. 🔜 Live install, seeded tickets, demo < 5 min, Devpost submit
+3. 🔜 Voice counter stage 1 at the real shop (consent-first, Mom's mark)
+4. 🔜 Marketplace listing (second app copy; judges' link stays clean)
+5. 🔜 Repair Counter for every family shop that runs on trust and paper
+
+## ❓ FAQ
+
+**Does it message customers?**
+Never. Updates are drafted; the owner marks; a human sends. That is the
+product.
+
+**Why Jira for a repair shop?**
+Because the ticket already exists in every shop — it's just on paper.
+Jira gives it a gate, a graph, and an agent that reads the same seams.
+
+**What if Teamwork Graph rows are empty?**
+Then the receipt says so. Honest partial data beats faked context, on
+camera and in production.
+
+**What is LMOS?**
+The Living Mirror Operating System: a human-in-the-loop operating layer
+for agent work. Gate Receipt is one slice of it — swap the agent, keep
+the final say, see what actually changed.
+
+---
+
+**You held the gate. We kept the receipt.**
+
+*Rise in love. Grind in peace.*
+
+Built for Codegeist 2026 · Apps for Specialized Industries · Bonus lanes:
+Best Agents (Rovo) · Best app with Atlassian MCP · Teamwork Graph

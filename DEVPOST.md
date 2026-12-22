@@ -71,6 +71,12 @@ recorded as a receipt — so the next step is a decision, not a guess.
   never sent without the owner's explicit mark. The app never messages a
   customer, and the agent is prompted to never invent an approval, price,
   parts status, or pickup window that isn't on the ticket.
+- **Contract framing:** each seam is a precondition the ticket must prove
+  before the next step — `requires customer-approved`, `requires
+  parts-ready` — and the receipt is what the owner `ensures` by marking.
+  A missing seam is an open goal, named with its fix, never weakened to
+  make the score pass. (Framing inspired by proof-carrying contracts;
+  this app is Forge/Jira, not a verified-code toolchain.)
 
 ## How we built it
 
