@@ -1,0 +1,21 @@
+{
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/bridge": "^7.4.0",
+    "@forge/react": "^12.6.0",
+    "@forge/resolver": "^2.0.0",
+    "react": "^18.2.0"
+  },
+  "description": "Gate Receipt for Repair Shops \u2014 Forge Jira issue panel + Rovo agent + rovo:mcp tool + Teamwork Graph context (Codegeist 2026 full Venn, porch-only scaffold)",
+  "engines": {
+    "node": ">=22"
+  },
+  "name": "gate-receipt-for-repair-shops",
+  "private": true,
+  "scripts": {
+    "lint:syntax": "node --check src/index.js && node --check src/readiness.js && node --check src/teamwork.js",
+    "test": "node --test test/*.test.js"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
